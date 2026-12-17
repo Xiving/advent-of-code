@@ -21,34 +21,18 @@ impl Day for Day04 {
 
     fn solve_part_1(&self, lines: &Vec<String>) -> String {
         let level = parse_level(lines); 
-        let neighbour_count = count_neighbours(level);
-        let mut accessible: u64 = 0;
-
-        for y in 0..neighbour_count.len() {
-            for x in 0..neighbour_count[y].len() {
-                if neighbour_count[y][x] != 0 && neighbour_count[y][x] < 5 {
-                    accessible += 1;
-                }
-            }
-        }
-
-        return accessible.to_string();
+        let (removed, _) = remove_accessible_and_count_rest(level);
+        return removed.len().to_string();
     }
 
 
     fn solve_part_2(&self, lines: &Vec<String>) -> String {
         let level = parse_level(lines); 
-        let mut neighbour_count = count_neighbours(level);
-        let mut queue = VecDeque::from(find_accessible(&neighbour_count));
+        let (mut removed, mut neighbour_count) = remove_accessible_and_count_rest(level);
         let mut accessible: u64 = 0;
 
-        while let Some((y, x)) = queue.pop_front() {
-            if neighbour_count[y][x] == 0 {
-                continue;
-            };
-
+        while let Some((y, x)) = removed.pop_front() {
             accessible += 1;
-            neighbour_count[y][x] = 0;
 
             for y_neighbour in y.checked_sub(1).unwrap_or(0)..usize::min(neighbour_count.len(), y + 2) {
                 for x_neighbour in x.checked_sub(1).unwrap_or(0)..usize::min(neighbour_count.len(), x + 2) {
@@ -59,10 +43,11 @@ impl Day for Day04 {
                     }
 
                     if count < 6 {
-                        queue.push_back((y_neighbour, x_neighbour));
+                        neighbour_count[y_neighbour][x_neighbour] = 0;
+                        removed.push_front((y_neighbour, x_neighbour));
+                    } else {
+                        neighbour_count[y_neighbour][x_neighbour] -= 1;
                     }
-
-                    neighbour_count[y_neighbour][x_neighbour] -= 1;
                 }   
             }
         }
@@ -72,21 +57,8 @@ impl Day for Day04 {
 
 }
 
-fn find_accessible(level: &Vec<Vec<u8>>) -> Vec<(usize, usize)> {
-    let mut accessible: Vec<(usize, usize)> = Vec::new(); 
-
-    for y in 0..level.len() {
-        for x in 0..level[y].len() {
-            if level[y][x] != 0 && level[y][x] < 5 {
-                accessible.push((y, x));
-            }
-        }
-    }
-
-    accessible
-}
-
-fn count_neighbours(level: Vec<Vec<bool>>) -> Vec<Vec<u8>> {
+fn remove_accessible_and_count_rest(level: Vec<Vec<bool>>) -> (VecDeque<(usize, usize)>, Vec<Vec<u8>>) {
+    let mut removed = VecDeque::new();
     let mut neighbour_count: Vec<Vec<u8>> = Vec::new();
 
     for y in 0..level.len() {
@@ -108,13 +80,18 @@ fn count_neighbours(level: Vec<Vec<bool>>) -> Vec<Vec<u8>> {
                 }   
             }
 
-            row.push(count); 
+            if count <= 4 {
+                row.push(0);
+                removed.push_back((y, x));
+            } else {
+                row.push(count); 
+            }
         }
 
         neighbour_count.push(row);
     }
     
-    neighbour_count
+    (removed, neighbour_count)
 }
 
 fn parse_level(lines: &Vec<String>) -> Vec<Vec<bool>> {

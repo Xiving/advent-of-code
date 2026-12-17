@@ -41,7 +41,7 @@ fn read_lines_from_input_file(year: u32, day: u32) -> Result<Vec<String>> {
     
     let mut lines = Vec::new();
 
-    while let Some(Ok(line)) = f.next() && !line.is_empty() {
+    while let Some(Ok(line)) = f.next() {
        lines.push(line); 
     }
 

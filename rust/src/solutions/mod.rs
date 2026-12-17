@@ -1,6 +1,8 @@
 mod year2025;
+mod year2026;
 
 use year2025::{Year2025};
+use year2026::{Year2026};
 
 pub trait Day {
 
@@ -28,7 +30,8 @@ pub trait Year {
 
 pub fn get_years() -> Vec<Box<dyn Year>> {
     vec![
-       Year2025::new_boxed() 
+       Year2025::new_boxed(),
+       Year2026::new_boxed() 
     ]
 }
 
